@@ -1,0 +1,24 @@
+{
+  "name": "disk-formatter-app",
+  "version": "1.0.0",
+  "description": "A beautiful web UI to easily initialize and format external hard drives in Windows.",
+  "main": "server.js",
+  "bin": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "package": "pkg . --targets node18-win-x64 --output DiskRescuePro.exe"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "pkg": "^5.8.1"
+  },
+  "pkg": {
+    "assets": [
+      "public/**/*"
+    ]
+  },
+  "author": "Antigravity",
+  "license": "MIT"
+}

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Disk Utility & Formatter</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Header Bar -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="logo-area">
+        <svg class="header-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+        </svg>
+        <h1>DiskRescue Pro</h1>
+      </div>
+      <div class="header-badge">Windows Admin Context</div>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- Left Panel: Disk List -->
+    <section class="disk-list-section">
+      <div class="section-header">
+        <h2>Connected Disks</h2>
+        <button id="refresh-btn" class="btn btn-secondary">
+          <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 7.89H18"></path></svg>
+          Refresh List
+        </button>
+      </div>
+
+      <div id="disks-container" class="disks-container">
+        <!-- Loading State -->
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>Scanning connected storage drives...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Format Settings -->
+    <section class="settings-section">
+      <div class="section-header">
+        <h2>Format & Fix Options</h2>
+      </div>
+
+      <div id="no-selection-message" class="no-selection-message">
+        <svg class="message-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <p>Please select a disk from the left list to configure and format.</p>
+      </div>
+
+      <form id="format-form" class="format-form hidden">
+        <div class="selected-disk-summary card">
+          <div class="summary-title" id="summary-friendly-name">WD 1600BMV External</div>
+          <div class="summary-details">
+            <span>Disk Number: <strong id="summary-number">2</strong></span>
+            <span>Size: <strong id="summary-size">149 GB</strong></span>
+            <span>Current Style: <strong id="summary-style">RAW</strong></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="partitionStyle">Partition Style</label>
+          <div class="radio-group">
+            <label class="radio-card">
+              <input type="radio" name="partitionStyle" value="GPT" checked>
+              <span class="radio-label">
+                <strong>GPT (GUID Partition Table)</strong>
+                <span>Recommended for modern systems & drives > 2TB.</span>
+              </span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="partitionStyle" value="MBR">
+              <span class="radio-label">
+                <strong>MBR (Master Boot Record)</strong>
+                <span>Legacy mode, compatibility with older devices.</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="fileSystem">File System</label>
+          <div class="radio-group">
+            <label class="radio-card">
+              <input type="radio" name="fileSystem" value="NTFS" checked>
+              <span class="radio-label">
+                <strong>NTFS</strong>
+                <span>Optimized for Windows. Best for external hard drives used only on PC.</span>
+              </span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="fileSystem" value="exFAT">
+              <span class="radio-label">
+                <strong>exFAT</strong>
+                <span>Cross-platform. Works fully on both Windows, macOS, and Linux.</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="label">Volume Label</label>
+          <input type="text" id="label" name="label" value="External" placeholder="e.g. MyDrive" maxlength="11">
+          <small class="form-help">Maximum of 11 characters.</small>
+        </div>
+
+        <div class="form-group bootable-option-group">
+          <label class="checkbox-container">
+            <input type="checkbox" id="make-bootable" name="makeBootable">
+            <span class="checkmark"></span>
+            Make Bootable from ISO
+          </label>
+        </div>
+
+        <div id="iso-selection-group" class="form-group hidden">
+          <label for="isoSelect">Select OS ISO File Image</label>
+          <select id="isoSelect" class="form-select">
+            <option value="">-- Scanning for ISOs... --</option>
+          </select>
+          <div class="manual-toggle-area">
+            <button type="button" id="toggle-manual-path" class="btn-link">Or enter file path manually</button>
+          </div>
+          <div id="manual-path-group" class="form-group hidden" style="margin-top: 8px;">
+            <input type="text" id="isoPathManual" placeholder="e.g. C:\OS_Images\ubuntu.iso">
+          </div>
+          <small class="form-help">Tip: Place your ISO files in your <strong>Downloads</strong> folder or the <strong>App Folder</strong> to select them directly from the list.</small>
+        </div>
+
+        <button type="button" id="trigger-modal-btn" class="btn btn-primary btn-block">
+          Format & Make Usable
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <svg class="warning-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+        </svg>
+        <h3>Confirm Disk Formatting</h3>
+      </div>
+      <div class="modal-body">
+        <p class="modal-alert-text">
+          WARNING: You are about to format <strong id="modal-disk-name">WD 1600BMV External</strong> (Disk <span id="modal-disk-num">2</span>).
+        </p>
+        <p>This action is irreversible and will permanently wipe all data currently on this storage drive.</p>
+        
+        <div class="modal-confirm-input-group">
+          <label class="checkbox-container">
+            <input type="checkbox" id="accept-data-loss">
+            <span class="checkmark"></span>
+            I understand that all data on this drive will be deleted forever.
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancel-modal-btn" class="btn btn-secondary">Cancel</button>
+        <button id="confirm-format-btn" class="btn btn-danger" disabled>Format & Erase Drive</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading / Progress Screen -->
+  <div id="progress-overlay" class="modal-overlay hidden">
+    <div class="modal-card progress-card">
+      <div class="spinner-container">
+        <div class="spinner large"></div>
+      </div>
+      <h3>Formatting Drive...</h3>
+      <p id="progress-status">Wiping disk partitions and applying new filesystem. Please do not disconnect the drive.</p>
+      
+      <!-- Progress Console Output -->
+      <div class="console-box" id="console-output">
+        Starting process...
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Screen -->
+  <div id="success-overlay" class="modal-overlay hidden">
+    <div class="modal-card success-card">
+      <div class="success-icon-container">
+        <svg class="success-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+      </div>
+      <h3>Drive Ready for Use!</h3>
+      <p id="success-message">Disk has been formatted successfully.</p>
+      <button id="success-close-btn" class="btn btn-primary">Done</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
